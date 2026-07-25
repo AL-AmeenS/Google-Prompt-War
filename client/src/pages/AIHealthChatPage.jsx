@@ -507,11 +507,11 @@ export const AIHealthChatPage = () => {
       </div>
 
       {/* ── Input Area ── */}
-      <div className="flex-shrink-0 bg-slate-900/98 border-t border-slate-800 px-4 md:px-6 pt-3 pb-4 space-y-2.5">
+      <div className="flex-shrink-0 bg-slate-900/98 border-t border-slate-800 px-4 md:px-6 pt-3 pb-4 space-y-2.5" role="region" aria-label="AI Chat Input Section">
 
         {/* Voice transcript banner */}
         {isListening && (
-          <div className="flex items-center gap-2 bg-teal-500/10 border border-teal-500/30 rounded-2xl px-4 py-2.5 text-xs animate-pulse">
+          <div className="flex items-center gap-2 bg-teal-500/10 border border-teal-500/30 rounded-2xl px-4 py-2.5 text-xs animate-pulse" aria-live="polite" role="status">
             <span className="w-2 h-2 bg-teal-400 rounded-full animate-ping flex-shrink-0" />
             <span className="text-teal-300 font-semibold flex-1 truncate italic">
               {voiceTranscript ? `"${voiceTranscript}"` : 'Listening... Speak your question now.'}
@@ -525,9 +525,9 @@ export const AIHealthChatPage = () => {
         {/* Image preview */}
         {imagePreview && (
           <div className="flex items-center gap-3 bg-slate-800/60 rounded-2xl px-3 py-2 border border-slate-700">
-            <img src={imagePreview} alt="Attached" className="h-12 w-16 rounded-xl object-cover" />
+            <img src={imagePreview} alt="Attached symptom preview" className="h-12 w-16 rounded-xl object-cover" />
             <div className="flex-1 text-xs text-slate-300 truncate">{imageFile?.name}</div>
-            <button onClick={clearImage} className="text-slate-500 hover:text-rose-400 transition-colors">
+            <button onClick={clearImage} className="text-slate-500 hover:text-rose-400 transition-colors" aria-label="Remove image">
               <X className="w-4 h-4" />
             </button>
           </div>
@@ -535,7 +535,7 @@ export const AIHealthChatPage = () => {
 
         {/* Error */}
         {recognitionError && (
-          <p className="text-xs text-rose-400 flex items-center gap-1.5">
+          <p className="text-xs text-rose-400 flex items-center gap-1.5" role="alert">
             <AlertCircle className="w-3.5 h-3.5 flex-shrink-0" /> {recognitionError}
           </p>
         )}
@@ -546,12 +546,12 @@ export const AIHealthChatPage = () => {
             type="button"
             onClick={isListening ? stopListening : startListening}
             disabled={loading}
+            aria-label={isListening ? 'Listening... Auto-submits when speech stops' : 'Tap to speak to AI Voice Search Assistant'}
             className={`w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3 rounded-2xl font-extrabold text-xs transition-all shadow-xl border ${
               isListening
                 ? 'bg-gradient-to-r from-rose-600 to-red-500 text-white border-rose-400 shadow-rose-600/40 animate-pulse scale-105'
                 : 'bg-gradient-to-r from-teal-500 via-cyan-500 to-emerald-400 text-slate-950 border-teal-300 hover:scale-105 shadow-teal-500/30'
             }`}
-            title={isListening ? 'Listening... Auto-submits when speech stops' : 'Tap to speak to AI Voice Assistant'}
           >
             {isListening ? (
               <>
@@ -574,9 +574,10 @@ export const AIHealthChatPage = () => {
         {/* Main input row */}
         <div className="flex items-end gap-2">
           {/* Image button */}
-          <input type="file" accept="image/*" ref={fileRef} onChange={handleImageUpload} className="hidden" />
+          <input type="file" accept="image/*" ref={fileRef} onChange={handleImageUpload} className="hidden" id="symptom-image-input" aria-label="Upload symptom image" />
           <button
             onClick={() => fileRef.current?.click()}
+            aria-label="Attach symptom image"
             className="w-10 h-10 flex-shrink-0 rounded-2xl bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-400 hover:text-teal-400 transition-all border border-slate-700 hover:border-teal-600"
             title="Attach symptom image"
           >

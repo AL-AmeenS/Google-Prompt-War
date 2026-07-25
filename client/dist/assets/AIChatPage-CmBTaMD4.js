@@ -1,0 +1,1 @@
+import{j as t}from"./index-D3U5rw9N.js";import{AIHealthChatPage as r}from"./AIHealthChatPage-CFszncnK.js";import"./volume-x-DfRbmS2M.js";import"./x-7SKWZLeV.js";import"./refresh-cw-9j7BvX5z.js";import"./mic-BO3Hsj3R.js";import"./chevron-down-DSF2H95T.js";const x=()=>t.jsx(r,{});export{x as AIChatPage};
