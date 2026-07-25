@@ -18,10 +18,8 @@ export const Sidebar = () => {
 
   const userLinks = [
     { to: '/dashboard', label: 'Recovery Dashboard', icon: LayoutDashboard },
-    { to: '/chat', label: 'AI Recovery Coach', icon: MessageSquare, badge: 'Gemini' },
+    { to: '/ai-chat', label: 'AI Health Chat', icon: Bot, badge: 'Gemini', highlight: false },
     { to: '/emergency', label: 'Emergency Mode', icon: ShieldAlert, highlight: true },
-    { to: '/journal', label: 'Recovery Journal', icon: BookMarked },
-    { to: '/education', label: 'Educational Center', icon: BookOpen },
     { to: '/analytics', label: 'Risk Analytics', icon: BarChart3 },
     { to: '/profile', label: 'Profile & Settings', icon: Settings }
   ];

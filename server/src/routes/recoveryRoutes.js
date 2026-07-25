@@ -2,7 +2,16 @@ import express from 'express';
 import { logMood, getMoodHistory } from '../controllers/moodController.js';
 import { createJournalEntry, getJournalEntries } from '../controllers/journalController.js';
 import { getPatientsOverview, sendCheckInMessage, consultAIAndApplySolution, addPatient, getPatientInterventions, completeIntervention } from '../controllers/caregiverController.js';
-import { handlePatientAIAssessment, handleCaregiverAIGuidance } from '../controllers/aiController.js';
+import {
+  handlePatientAIAssessment,
+  handleCaregiverAIGuidance,
+  handleDailyMoodSummary,
+  handleRiskEscalation,
+  handleSessionNote,
+  handleMilestoneCelebration,
+  handleRelapsePreventionScript,
+  handleFamilyLetter
+} from '../controllers/aiController.js';
 import { sendMessage, getMessages } from '../controllers/messageController.js';
 import { getActivityLogs, getAllUsers, updateUserRole, getAdminStats } from '../controllers/adminController.js';
 import { getResources, generateLesson } from '../controllers/educationController.js';
@@ -19,11 +28,6 @@ journalRoutes.post('/', authenticateJwt, createJournalEntry);
 journalRoutes.get('/history', authenticateJwt, getJournalEntries);
 
 export const caregiverRoutes = express.Router();
-caregiverRoutes.get('/profile', authenticateJwt, (req, res) => {
-  // Returns assigned caregiver profile
-  req.url = '/my-caregiver';
-  req.app._router.handle(req, res);
-});
 caregiverRoutes.get('/patients', authenticateJwt, getPatientsOverview);
 caregiverRoutes.post('/add-patient', authenticateJwt, addPatient);
 caregiverRoutes.post('/check-in', authenticateJwt, sendCheckInMessage);
@@ -35,9 +39,16 @@ export const messageRoutes = express.Router();
 messageRoutes.post('/', authenticateJwt, sendMessage);
 messageRoutes.get('/:conversationId', authenticateJwt, getMessages);
 
+// ─── AI Routes — Patient + 6 New Caregiver AI Tools ──────────────────────────
 export const aiRoutes = express.Router();
 aiRoutes.post('/patient', authenticateJwt, handlePatientAIAssessment);
 aiRoutes.post('/caregiver', authenticateJwt, handleCaregiverAIGuidance);
+aiRoutes.post('/caregiver/mood-summary', authenticateJwt, handleDailyMoodSummary);
+aiRoutes.post('/caregiver/risk-escalation', authenticateJwt, handleRiskEscalation);
+aiRoutes.post('/caregiver/session-note', authenticateJwt, handleSessionNote);
+aiRoutes.post('/caregiver/milestone', authenticateJwt, handleMilestoneCelebration);
+aiRoutes.post('/caregiver/prevention-script', authenticateJwt, handleRelapsePreventionScript);
+aiRoutes.post('/caregiver/family-letter', authenticateJwt, handleFamilyLetter);
 
 export const adminRoutes = express.Router();
 adminRoutes.get('/stats', authenticateJwt, getAdminStats);

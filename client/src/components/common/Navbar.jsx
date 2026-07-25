@@ -31,9 +31,7 @@ export const Navbar = () => {
         {(!user || user.role === 'user') && (
           <>
             <NavLink to="/dashboard" label="Dashboard" icon={HeartPulse} current={location.pathname} />
-            <NavLink to="/chat" label="AI Coach" icon={MessageSquare} current={location.pathname} />
-            <NavLink to="/journal" label="Journal" icon={BookMarked} current={location.pathname} />
-            <NavLink to="/education" label="Learn" icon={BookOpen} current={location.pathname} />
+            <NavLink to="/ai-chat" label="AI Health Chat" icon={MessageSquare} current={location.pathname} />
             <NavLink to="/analytics" label="Risk" icon={BarChart2} current={location.pathname} />
           </>
         )}

@@ -11,6 +11,7 @@ import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { AIChatPage } from './pages/AIChatPage';
+import { AIHealthChatPage } from './pages/AIHealthChatPage';
 import { EmergencyPage } from './pages/EmergencyPage';
 import { JournalPage } from './pages/JournalPage';
 import { EducationPage } from './pages/EducationPage';
@@ -40,6 +41,7 @@ function AppContent() {
                 <Route path="/register" element={<RegisterPage />} />
                 <Route path="/dashboard" element={<DashboardPage />} />
                 <Route path="/chat" element={<AIChatPage />} />
+                <Route path="/ai-chat" element={<AIHealthChatPage />} />
                 <Route path="/emergency" element={<EmergencyPage />} />
                 <Route path="/journal" element={<JournalPage />} />
                 <Route path="/education" element={<EducationPage />} />

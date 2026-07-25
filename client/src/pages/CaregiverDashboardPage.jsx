@@ -2,10 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { caregiverService, caregiverAIService, messageService, dashboardService } from '../services/recoveryService';
 import { useVoice } from '../context/VoiceContext';
 import { RealtimeChatModal } from '../components/chat/RealtimeChatModal';
-import { Users, ShieldCheck, Heart, AlertTriangle, Send, Sparkles, Activity, PhoneCall, CheckCircle, ArrowRight, Bot, UserPlus, X, Mail, Copy, Edit3, MessageSquare, Mic, MicOff, Image as ImageIcon } from 'lucide-react';
+import { CaregiverAIToolkit } from '../components/caregiver/CaregiverAIToolkit';
+import { Users, ShieldCheck, Heart, AlertTriangle, Send, Sparkles, Activity, PhoneCall, CheckCircle, ArrowRight, Bot, UserPlus, X, Mail, Copy, Edit3, MessageSquare, Mic, MicOff, Image as ImageIcon, Volume2, VolumeX, StopCircle, Waves } from 'lucide-react';
 
 export const CaregiverDashboardPage = () => {
-  const { isListening, transcript, startListening, stopListening, setTranscript } = useVoice();
+  const { isListening, transcript, startListening, stopListening, setTranscript, speakText, isSpeaking, stopSpeaking, autoVoice, setAutoVoice } = useVoice();
 
   const [dashboardData, setDashboardData] = useState(null);
   const [patients, setPatients] = useState([]);
@@ -63,6 +64,7 @@ export const CaregiverDashboardPage = () => {
     if (!promptToUse.trim() && !aiSelectedImage) return;
 
     setLoadingAI(true);
+    stopSpeaking();
     try {
       const res = await caregiverAIService.guidance(promptToUse, selectedPatient?.id, aiSelectedImage);
       setStructuredGuidance(res.guidance);
@@ -73,6 +75,10 @@ export const CaregiverDashboardPage = () => {
       setAiSelectedImage(null);
       setTranscript('');
       if (isListening) stopListening();
+
+      // Read output aloud automatically via TTS!
+      const speechTextToRead = `Clinical guidance generated for ${selectedPatient?.name?.split(' ')[0] || 'patient'}. Summary: ${res.guidance.patientSummary}. Recommended care suggestions: ${res.guidance.generalCareSuggestions?.join('. ')}`;
+      speakText(speechTextToRead);
     } catch (err) {
       console.error('Caregiver AI Error:', err);
     } finally {
@@ -199,10 +205,54 @@ export const CaregiverDashboardPage = () => {
           </div>
         </div>
 
+        {/* Voice Listening Banner */}
+        {isListening && (
+          <div className="flex items-center gap-2 bg-amber-500/10 border border-amber-500/30 rounded-2xl px-4 py-2.5 text-xs animate-pulse">
+            <span className="w-2 h-2 bg-amber-400 rounded-full animate-ping flex-shrink-0" />
+            <span className="text-amber-300 font-semibold flex-1 truncate italic">
+              {transcript ? `"${transcript}"` : 'Listening... Speak your patient situation or question now.'}
+            </span>
+            <span className="text-[10px] text-amber-400 font-bold bg-amber-500/20 px-2.5 py-1 rounded-xl border border-amber-500/30 flex-shrink-0">
+              ⚡ Auto-submits when speech stops
+            </span>
+          </div>
+        )}
+
+        {/* Prominent Voice Assistant Bar (Matches AI Voice Assistant Style) */}
+        <div className="flex items-center justify-center pt-1 pb-1">
+          <button
+            type="button"
+            onClick={isListening ? stopListening : () => startListening((t) => handleCaregiverAISubmit(null, t))}
+            disabled={loadingAI}
+            className={`w-full flex items-center justify-center gap-2 px-6 py-3 rounded-2xl font-extrabold text-xs transition-all shadow-xl border ${
+              isListening
+                ? 'bg-gradient-to-r from-rose-600 to-red-500 text-white border-rose-400 shadow-rose-600/40 animate-pulse scale-105'
+                : 'bg-gradient-to-r from-amber-500 via-orange-400 to-yellow-400 text-slate-950 border-amber-300 hover:scale-105 shadow-amber-500/30'
+            }`}
+            title={isListening ? 'Listening... Auto-submits when speech stops' : 'Tap to speak to Caregiver AI Voice Assistant'}
+          >
+            {isListening ? (
+              <>
+                <span className="w-2.5 h-2.5 bg-white rounded-full animate-ping" />
+                <Mic className="w-4 h-4 text-white" />
+                <span>Listening... Speak Patient Situation (Auto-submits on pause)</span>
+              </>
+            ) : (
+              <>
+                <div className="p-1 rounded-lg bg-slate-950/20">
+                  <Mic className="w-4 h-4 text-slate-950" />
+                </div>
+                <span>Tap to Speak (Caregiver AI Voice Assistant)</span>
+                <Sparkles className="w-3.5 h-3.5 text-slate-950 opacity-80" />
+              </>
+            )}
+          </button>
+        </div>
+
         {/* Input Bar */}
         <form onSubmit={handleCaregiverAISubmit} className="space-y-3 pt-1">
           <div className="flex items-center gap-2">
-            <label className="p-3 rounded-xl bg-slate-950 hover:bg-slate-800 text-amber-400 cursor-pointer border border-slate-800">
+            <label className="p-3 rounded-xl bg-slate-950 hover:bg-slate-800 text-amber-400 cursor-pointer border border-slate-800 flex-shrink-0" title="Attach symptom image">
               <ImageIcon className="w-5 h-5" />
               <input type="file" accept="image/*" className="hidden" onChange={(e) => {
                 const f = e.target.files[0];
@@ -214,26 +264,18 @@ export const CaregiverDashboardPage = () => {
               }} />
             </label>
 
-            <button
-              type="button"
-              onClick={isListening ? stopListening : startListening}
-              className={`p-3 rounded-xl border border-slate-800 ${isListening ? 'bg-rose-600 text-white animate-pulse' : 'bg-slate-950 hover:bg-slate-800 text-amber-400'}`}
-            >
-              {isListening ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
-            </button>
-
             <input
               type="text"
               value={aiPrompt}
               onChange={(e) => setAiPrompt(e.target.value)}
-              placeholder={`Describe patient situation (e.g. 'My patient ${selectedPatient?.name || ''} has had a headache for two days')...`}
+              placeholder={`Or type here... e.g. 'My patient ${selectedPatient?.name || ''} has had a headache for two days'`}
               className="flex-1 bg-slate-950 text-white text-sm rounded-xl px-4 py-3 border border-slate-800 focus:outline-none focus:border-amber-500"
             />
 
             <button
               type="submit"
               disabled={loadingAI || (!aiPrompt.trim() && !aiSelectedImage)}
-              className="bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-bold px-6 py-3 rounded-xl text-xs flex items-center gap-1.5 shadow-lg shadow-amber-500/20"
+              className="bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-bold px-6 py-3 rounded-xl text-xs flex items-center gap-1.5 shadow-lg shadow-amber-500/20 flex-shrink-0"
             >
               <Sparkles className="w-4 h-4" />
               <span>{loadingAI ? 'Consulting...' : 'Get AI Guidance'}</span>
@@ -248,9 +290,33 @@ export const CaregiverDashboardPage = () => {
               <span className="text-xs font-bold text-amber-400 flex items-center gap-1.5">
                 <Sparkles className="w-4 h-4" /> Gemini AI Guidance for {selectedPatient?.name}
               </span>
-              <span className="text-[10px] font-bold px-2.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">
-                Generated
-              </span>
+              <div className="flex items-center gap-2">
+                {/* Voice output control button */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (isSpeaking) {
+                      stopSpeaking();
+                    } else {
+                      const text = `Clinical guidance for ${selectedPatient?.name?.split(' ')[0]}. Summary: ${structuredGuidance.patientSummary}. Care suggestions: ${structuredGuidance.generalCareSuggestions?.join('. ')}`;
+                      speakText(text);
+                    }
+                  }}
+                  className={`flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold border transition-all ${
+                    isSpeaking
+                      ? 'bg-amber-500/30 text-amber-300 border-amber-500/50 animate-pulse'
+                      : 'bg-slate-900 text-amber-400 border-slate-800 hover:bg-amber-500/20'
+                  }`}
+                  title="Read guidance aloud"
+                >
+                  {isSpeaking ? <Waves className="w-3.5 h-3.5 animate-pulse text-amber-300" /> : <Volume2 className="w-3.5 h-3.5" />}
+                  <span>{isSpeaking ? 'Speaking...' : 'Read Aloud'}</span>
+                </button>
+
+                <span className="text-[10px] font-bold px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-300">
+                  Generated (Voice & Text)
+                </span>
+              </div>
             </div>
 
             <div className="space-y-1 bg-slate-900 p-3 rounded-xl border border-slate-800 text-xs">
@@ -402,6 +468,15 @@ export const CaregiverDashboardPage = () => {
             )}
           </div>
         </div>
+      </div>
+
+      {/* ═══ CAREGIVER AI TOOLKIT — 6 Advanced Gemini AI Tools ═══ */}
+      <div className="space-y-2">
+        <div className="flex items-center gap-2 bg-slate-900/80 px-4 py-2.5 rounded-2xl border border-amber-500/20">
+          <span className="text-xs font-extrabold uppercase tracking-widest text-amber-400">Advanced Caregiver AI Toolkit</span>
+          <span className="ml-auto text-[10px] text-slate-400">Powered by Google Gemini</span>
+        </div>
+        <CaregiverAIToolkit selectedPatient={selectedPatient} />
       </div>
 
       {/* REALTIME SOCKET.IO CHAT MODAL */}

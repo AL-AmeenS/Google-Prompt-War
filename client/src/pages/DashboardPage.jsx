@@ -201,8 +201,9 @@ export const DashboardPage = () => {
 
             <button
               type="button"
-              onClick={isListening ? stopListening : startListening}
+              onClick={isListening ? stopListening : () => startListening((t) => handlePatientAISubmit(null, t))}
               className={`p-3 rounded-xl border border-slate-800 ${isListening ? 'bg-rose-600 text-white animate-pulse' : 'bg-slate-950 hover:bg-slate-800 text-teal-400'}`}
+              title={isListening ? "Listening... Auto-submits on pause" : "Click to speak"}
             >
               {isListening ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
             </button>

@@ -43,12 +43,40 @@ export const patientAIService = {
   assess: async (prompt, imageBase64 = null) => {
     const res = await api.post('/ai/patient', { prompt, imageBase64 });
     return res.data;
+  },
+  getAssessment: async (prompt, imageBase64 = null) => {
+    const res = await api.post('/ai/patient', { prompt, imageBase64 });
+    return res.data;
   }
 };
 
 export const caregiverAIService = {
   guidance: async (prompt, patientId = null, imageBase64 = null) => {
     const res = await api.post('/ai/caregiver', { prompt, patientId, imageBase64 });
+    return res.data;
+  },
+  moodSummary: async (patientId, patientName) => {
+    const res = await api.post('/ai/caregiver/mood-summary', { patientId, patientName });
+    return res.data;
+  },
+  riskEscalation: async (patientName, riskIndicators) => {
+    const res = await api.post('/ai/caregiver/risk-escalation', { patientName, riskIndicators });
+    return res.data;
+  },
+  sessionNote: async (patientName, sessionDetails) => {
+    const res = await api.post('/ai/caregiver/session-note', { patientName, sessionDetails });
+    return res.data;
+  },
+  milestoneCelebration: async (patientId, patientName, streakDays) => {
+    const res = await api.post('/ai/caregiver/milestone', { patientId, patientName, streakDays });
+    return res.data;
+  },
+  relapsePreventionScript: async (patientName, triggers) => {
+    const res = await api.post('/ai/caregiver/prevention-script', { patientName, triggers });
+    return res.data;
+  },
+  familyLetter: async (patientName, progressUpdate, caregiverName) => {
+    const res = await api.post('/ai/caregiver/family-letter', { patientName, progressUpdate, caregiverName });
     return res.data;
   }
 };
